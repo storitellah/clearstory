@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#172A36" />
+  <meta name="robots" content="noindex" />
+  <title>Narretrieve Consent — Admin</title>
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    .admin-tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    .admin-tabs button {
+      min-height: 44px; padding: 8px 18px; border-radius: 999px;
+      border: 1.5px solid var(--nrt-line); background: #fff;
+      font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--nrt-navy);
+    }
+    .admin-tabs button.active { background: var(--nrt-coral); border-color: var(--nrt-coral); color: #fff; }
+    .card {
+      background: #fff; border: 1.5px solid var(--nrt-line); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px;
+    }
+    .pin-code {
+      font-size: 22px; font-weight: 700; letter-spacing: 0.2em; color: var(--nrt-coral);
+      font-variant-numeric: tabular-nums;
+    }
+    .meta-line { font-size: 13px; color: #5c5857; }
+    .list-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .badge.on { background: #e2efe7; color: var(--nrt-ok); }
+    .badge.off { background: #f7e3e1; color: var(--nrt-err); }
+    .badge.warn { background: #fdf1ec; color: var(--nrt-terracotta); }
+    .admin-note { font-size: 13px; color: #5c5857; }
+    .login-card { max-width: 380px; margin: 12vh auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="wordmark">NARRETRIEVE</span>
+      <span class="app-name">Consent — Admin</span>
+    </div>
+    <div class="topbar-tools">
+      <a class="btn btn-ghost btn-sm" href="index.html">Field app</a>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login -->
+    <section id="loginView" class="card login-card" hidden>
+      <h2>Admin login</h2>
+      <p class="admin-note">Staff-only area. Requires the admin password set on the server. Works online only.</p>
+      <div class="field">
+        <label for="adminPassword">Admin password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" />
+      </div>
+      <p id="loginError" class="field-error" hidden></p>
+      <button id="loginBtn" class="btn btn-primary">Log in</button>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashView" hidden>
+      <div class="admin-tabs">
+        <button data-tab="submissions" class="active">Submissions</button>
+        <button data-tab="pins">Assignment PINs</button>
+        <button data-tab="clientForms">Client forms</button>
+      </div>
+
+      <!-- Submissions -->
+      <div id="tab-submissions">
+        <p class="admin-note">
+          Consent forms received from field devices. Each was emailed to hello@narretrieve.com on arrival —
+          use <em>Resend email</em> if delivery failed. Delete once archived to avoid storing personal data longer than necessary.
+        </p>
+        <div id="submissionsList"></div>
+      </div>
+
+      <!-- PINs -->
+      <div id="tab-pins" hidden>
+        <div class="card">
+          <h3>Generate an assignment PIN code</h3>
+          <p class="admin-note">
+            Field staff enter this code in the app to load the assignment (project name, location, and the
+            client's consent form if attached). Codes work offline after the first successful lookup on the device.
+          </p>
+          <div class="row">
+            <div class="field grow">
+              <label for="pinProject">Project name *</label>
+              <input id="pinProject" type="text" />
+            </div>
+            <div class="field grow">
+              <label for="pinLocation">Project location</label>
+              <input id="pinLocation" type="text" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="pinClient">Client / organization</label>
+              <input id="pinClient" type="text" />
+            </div>
+            <div class="field">
+              <label for="pinExpiry">Expires (optional)</label>
+              <input id="pinExpiry" type="date" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="pinClientForm">Attach client consent form (optional)</label>
+            <select id="pinClientForm">
+              <option value="">— Narretrieve standard form —</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pinNotes">Notes for field staff</label>
+            <input id="pinNotes" type="text" />
+          </div>
+          <p id="pinCreateError" class="field-error" hidden></p>
+          <button id="createPinBtn" class="btn btn-primary">Generate PIN code</button>
+        </div>
+        <div id="pinsList"></div>
+      </div>
+
+      <!-- Client forms -->
+      <div id="tab-clientForms" hidden>
+        <div class="card">
+          <h3>Upload a client's consent form</h3>
+          <p class="admin-note">
+            Upload a client's own consent form (PDF). Attach it to an assignment PIN so Narretrieve field staff
+            can gather signatures on it — the app appends a branded signature page (participant details, consent
+            confirmations, bio photo, signature, timestamp) to the client's PDF.
+          </p>
+          <div class="row">
+            <div class="field grow">
+              <label for="cfName">Form name *</label>
+              <input id="cfName" type="text" placeholder="e.g. UNHCR Media Release 2026" />
+            </div>
+            <div class="field grow">
+              <label for="cfClient">Client / organization</label>
+              <input id="cfClient" type="text" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfNotes">Notes</label>
+            <input id="cfNotes" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfFile">PDF file *</label>
+            <input id="cfFile" type="file" accept="application/pdf" />
+          </div>
+          <p id="cfError" class="field-error" hidden></p>
+          <button id="uploadCfBtn" class="btn btn-primary">Upload form</button>
+        </div>
+        <div id="clientFormsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>

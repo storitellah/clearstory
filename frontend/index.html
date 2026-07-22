@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#CF7752" />
+  <meta name="description" content="Narretrieve field consent form — offline-ready, one-page PDF consent for photography, video, audio, and interviews." />
+  <title>Narretrieve Consent</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- Staff PIN lock -->
+  <div id="lockScreen" class="lock-screen" hidden>
+    <div class="lock-card">
+      <div class="wordmark">NARRETRIEVE</div>
+      <div class="kicker" data-i18n="tagline">STORIES FOR A BETTER WORLD</div>
+      <p id="lockPrompt" data-i18n="lockEnter">Enter staff PIN</p>
+      <input id="lockInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN" />
+      <p id="lockError" class="field-error" hidden data-i18n="lockWrong">Wrong PIN. Try again.</p>
+      <button id="lockSubmit" class="btn btn-primary" data-i18n="unlock">Unlock</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="wordmark">NARRETRIEVE</span>
+      <span class="app-name" data-i18n="appTitle">Consent Form</span>
+    </div>
+    <div class="topbar-tools">
+      <span id="netStatus" class="net-pill offline" role="status"></span>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+      <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-haspopup="true">⋮</button>
+    </div>
+    <div id="menu" class="menu" hidden>
+      <button id="menuNewForm" data-i18n="newForm">New form</button>
+      <button id="menuSaved" data-i18n="savedForms">Saved forms</button>
+      <button id="menuPin" data-i18n="lockEnable">Set staff PIN</button>
+      <a href="admin.html" id="menuAdmin">Admin</a>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="offline-banner" hidden>
+    <span data-i18n="offline">Offline — forms are saved on this device and sent when internet returns</span>
+  </div>
+
+  <main class="container">
+    <p class="intro" data-i18n="intro"></p>
+
+    <form id="consentForm" autocomplete="off" novalidate>
+      <!-- Assignment -->
+      <details class="section" open>
+        <summary data-i18n="secAssignment">Assignment</summary>
+        <div class="section-body">
+          <p class="hint" data-i18n="assignmentHint"></p>
+          <div class="row">
+            <div class="field grow">
+              <label for="assignmentCode" data-i18n="assignmentCode">Assignment PIN code</label>
+              <input id="assignmentCode" data-field="assignmentCode" type="text" autocapitalize="characters" maxlength="12" placeholder="e.g. K7M2QX" />
+            </div>
+            <button type="button" id="applyCodeBtn" class="btn btn-secondary self-end" data-i18n="applyCode">Apply code</button>
+          </div>
+          <p id="assignmentStatus" class="hint" hidden></p>
+          <div id="clientFormBanner" class="client-form-banner" hidden>
+            <p data-i18n="clientFormAttached"></p>
+            <button type="button" id="viewClientFormBtn" class="btn btn-ghost" data-i18n="viewClientForm">View client form</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Project -->
+      <details class="section" open>
+        <summary data-i18n="secProject">Project details</summary>
+        <div class="section-body">
+          <div class="field">
+            <label for="projectName"><span data-i18n="projectName">Project name</span> <em class="req" data-i18n="required">Required</em></label>
+            <input id="projectName" data-field="projectName" type="text" required />
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="projectLocation" data-i18n="projectLocation">Project location</label>
+              <input id="projectLocation" data-field="projectLocation" type="text" />
+            </div>
+            <div class="field">
+              <label for="date"><span data-i18n="date">Date</span> <em class="req" data-i18n="required">Required</em></label>
+              <input id="date" data-field="date" type="date" required />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Participant -->
+      <details class="section" open>
+        <summary data-i18n="secParticipant">Participant details</summary>
+        <div class="section-body">
+          <div class="field">
+            <label for="fullName"><span data-i18n="fullName">Full name</span> <em class="req" data-i18n="required">Required</em></label>
+            <input id="fullName" data-field="fullName" type="text" required />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="age"><span data-i18n="age">Age</span> <em class="req" data-i18n="required">Required</em></label>
+              <input id="age" data-field="age" type="number" min="1" max="120" inputmode="numeric" required />
+            </div>
+            <div class="field grow">
+              <label for="phone" data-i18n="phone">Phone number</label>
+              <input id="phone" data-field="phone" type="tel" inputmode="tel" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email" data-i18n="email">Email address</label>
+            <input id="email" data-field="email" type="email" inputmode="email" />
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="idNumber" data-i18n="idNumber">ID or passport number (optional)</label>
+              <input id="idNumber" data-field="idNumber" type="text" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="organization" data-i18n="organization">Organization or community (optional)</label>
+            <input id="organization" data-field="organization" type="text" />
+          </div>
+          <div class="field">
+            <label for="role" data-i18n="role">Role in the project</label>
+            <input id="role" data-field="role" type="text" data-i18n-placeholder="rolePlaceholder" />
+          </div>
+        </div>
+      </details>
+
+      <!-- Guardian -->
+      <details class="section" id="guardianSection" hidden>
+        <summary data-i18n="secGuardian">Guardian (required if participant is under 18)</summary>
+        <div class="section-body">
+          <div class="field">
+            <label for="guardianName"><span data-i18n="guardianName">Guardian full name</span> <em class="req" data-i18n="required">Required</em></label>
+            <input id="guardianName" data-field="guardianName" type="text" />
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="guardianPhone" data-i18n="guardianPhone">Guardian phone number</label>
+              <input id="guardianPhone" data-field="guardianPhone" type="tel" inputmode="tel" />
+            </div>
+            <div class="field grow">
+              <label for="guardianRelation" data-i18n="guardianRelation">Guardian relationship</label>
+              <input id="guardianRelation" data-field="guardianRelation" type="text" data-i18n-placeholder="guardianRelationPlaceholder" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Bio photo -->
+      <details class="section" open>
+        <summary data-i18n="secPhoto">Bio photo</summary>
+        <div class="section-body">
+          <p class="hint" data-i18n="photoHint"></p>
+          <div class="photo-area">
+            <div id="photoPreviewWrap" class="photo-preview" hidden>
+              <img id="photoPreview" alt="Bio photo preview" />
+            </div>
+            <div class="photo-buttons">
+              <button type="button" id="takePhotoBtn" class="btn btn-secondary" data-i18n="takePhoto">Take photo</button>
+              <button type="button" id="uploadPhotoBtn" class="btn btn-secondary" data-i18n="uploadPhoto">Upload photo</button>
+              <button type="button" id="removePhotoBtn" class="btn btn-ghost" data-i18n="removePhoto" hidden>Remove</button>
+            </div>
+            <input id="photoFileInput" type="file" accept="image/*" capture="environment" hidden />
+          </div>
+          <p id="cameraError" class="field-error" hidden></p>
+        </div>
+      </details>
+
+      <!-- Consent -->
+      <details class="section" open>
+        <summary data-i18n="secConsent">Your consent</summary>
+        <div class="section-body">
+          <p class="hint" data-i18n="consentIntro"></p>
+          <div id="consentList" class="consent-list"></div>
+          <div class="legal">
+            <h3 data-i18n="legalTitle"></h3>
+            <p data-i18n="legalText"></p>
+          </div>
+        </div>
+      </details>
+
+      <!-- Notes -->
+      <details class="section">
+        <summary data-i18n="secNotes">Notes</summary>
+        <div class="section-body">
+          <div class="field">
+            <textarea id="notes" data-field="notes" rows="3" data-i18n-placeholder="notesPlaceholder"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <!-- Signatures -->
+      <details class="section" open>
+        <summary data-i18n="secSignature">Signatures</summary>
+        <div class="section-body">
+          <div class="field">
+            <label class="sig-label"><span data-i18n="participantSignature">Participant signature</span> <em class="req" data-i18n="required">Required</em></label>
+            <p class="hint" data-i18n="guardianSigns" id="guardianSignsHint" hidden></p>
+            <p class="hint" data-i18n="signHere"></p>
+            <div class="sig-wrap">
+              <canvas id="sigParticipant" class="sig-pad"></canvas>
+            </div>
+            <div class="sig-buttons">
+              <button type="button" class="btn btn-ghost" id="sigClear" data-i18n="clear">Clear</button>
+              <button type="button" class="btn btn-ghost" id="sigUndo" data-i18n="undo">Undo</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="staffName"><span data-i18n="staffName">Narretrieve staff collecting consent</span> <em class="req" data-i18n="required">Required</em></label>
+            <input id="staffName" data-field="staffName" type="text" required />
+          </div>
+
+          <div class="field">
+            <label class="sig-label" data-i18n="staffSignature">Staff signature (optional)</label>
+            <div class="sig-wrap sig-wrap-small">
+              <canvas id="sigStaff" class="sig-pad"></canvas>
+            </div>
+            <div class="sig-buttons">
+              <button type="button" class="btn btn-ghost" id="sigStaffClear" data-i18n="clear">Clear</button>
+              <button type="button" class="btn btn-ghost" id="sigStaffUndo" data-i18n="undo">Undo</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Privacy -->
+      <details class="section">
+        <summary data-i18n="secPrivacy">Privacy notice</summary>
+        <div class="section-body">
+          <p class="hint" data-i18n="privacyText"></p>
+          <p class="hint" data-i18n="offlineNote"></p>
+        </div>
+      </details>
+
+      <div id="formErrors" class="form-errors" hidden></div>
+
+      <div class="submit-bar">
+        <span id="formStatusChip" class="status-chip draft"></span>
+        <div class="submit-buttons">
+          <button type="button" id="saveDraftBtn" class="btn btn-secondary" data-i18n="saveDraft">Save draft</button>
+          <button type="submit" id="submitBtn" class="btn btn-primary" data-i18n="submit">Submit consent form</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <span class="kicker" data-i18n="tagline">STORIES FOR A BETTER WORLD</span>
+    <span>Narretrieve Productions Ltd · hello@narretrieve.com · narretrieve.com</span>
+  </footer>
+
+  <!-- Camera modal -->
+  <div id="cameraModal" class="modal" hidden>
+    <div class="modal-card camera-card">
+      <video playsinline autoplay muted></video>
+      <div class="camera-buttons">
+        <button type="button" class="btn btn-ghost" data-camera-cancel data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" data-camera-capture data-i18n="capture">Capture</button>
+        <button type="button" class="icon-btn" data-camera-flip aria-label="Switch camera">⟲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved forms drawer -->
+  <div id="savedModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="savedForms">Saved forms</h2>
+        <button type="button" class="icon-btn" id="savedClose" aria-label="Close">✕</button>
+      </div>
+      <p class="hint" data-i18n="deleteSyncedHint"></p>
+      <ul id="savedList" class="saved-list"></ul>
+    </div>
+  </div>
+
+  <!-- PIN setup modal -->
+  <div id="pinModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="lockTitle">Staff lock</h2>
+        <button type="button" class="icon-btn" id="pinClose" aria-label="Close">✕</button>
+      </div>
+      <p class="hint" data-i18n="lockHint"></p>
+      <div id="pinSetupFields">
+        <div class="field" id="pinCurrentWrap" hidden>
+          <label for="pinCurrent" data-i18n="lockEnter">Enter staff PIN</label>
+          <input id="pinCurrent" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pinNew" data-i18n="lockSet">Set a 4-digit staff PIN</label>
+          <input id="pinNew" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pinConfirm" data-i18n="lockConfirm">Confirm PIN</label>
+          <input id="pinConfirm" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" />
+        </div>
+        <p id="pinError" class="field-error" hidden></p>
+        <div class="row">
+          <button type="button" id="pinSave" class="btn btn-primary" data-i18n="lockEnable">Set staff PIN</button>
+          <button type="button" id="pinRemove" class="btn btn-ghost" data-i18n="lockDisable" hidden>Remove PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/signature.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/pin.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
